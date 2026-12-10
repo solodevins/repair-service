@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Repair Service API · Документация</title>
+    <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css" />
+    <style>
+      body { margin: 0; background: #f5f6f8; color: #20283a; font: 15px system-ui, sans-serif; }
+      header { padding: 28px max(20px, calc((100% - 1120px) / 2)); background: white; border-bottom: 1px solid #e8ebf0; }
+      h1 { margin: 0 0 7px; font-size: 24px; } p { margin: 0; color: #788294; }
+      form { max-width: 1120px; margin: 18px auto; padding: 0 20px; display: flex; gap: 8px; }
+      input { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid #dfe3eb; border-radius: 7px; font: inherit; }
+      button { padding: 10px 15px; border: 0; border-radius: 7px; background: #566ce3; color: white; font: inherit; font-weight: 650; cursor: pointer; }
+      #message { max-width: 1120px; margin: 0 auto 12px; padding: 0 20px; color: #ab573f; }
+      #swagger-ui { max-width: 1160px; margin: 0 auto; }
+      @media (max-width: 600px) { form { flex-direction: column; } header { padding: 22px 20px; } }
+    </style>
+  </head>
+  <body>
+    <header><h1>Документация Repair Service API</h1><p>Укажите адрес API сервера, чтобы загрузить OpenAPI схему.</p></header>
+    <form id="server-form"><input id="server-url" type="url" required aria-label="Адрес API" placeholder="http://localhost:8000" /><button>Загрузить документацию</button></form>
+    <div id="message" role="status"></div>
+    <div id="swagger-ui"></div>
+    <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+    <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-standalone-preset.js"></script>
+    <script>
+      const STORAGE_KEY = 'repair-service-api-url';
+      const input = document.querySelector('#server-url');
+      const message = document.querySelector('#message');
+      input.value = localStorage.getItem(STORAGE_KEY) || 'http://localhost:8000';
+      document.querySelector('#server-form').addEventListener('submit', (event) => {
+        event.preventDefault();
+        try {
+          const url = new URL(input.value.trim());
+          if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Используйте http:// или https://');
+          const base = url.href.replace(/\/+$/, '');
+          localStorage.setItem(STORAGE_KEY, base);
+          message.textContent = '';
+          window.ui = SwaggerUIBundle({ url: `${base}/openapi.json`, dom_id: '#swagger-ui', deepLinking: true, presets: [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset], layout: 'StandaloneLayout' });
+        } catch (error) { message.textContent = error.message || 'Проверьте адрес сервера.'; }
+      });
+      document.querySelector('#server-form').requestSubmit();
+    </script>
+  </body>
+</html>

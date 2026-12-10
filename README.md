@@ -1,38 +1,58 @@
 # Repair Service
 
-Система учёта техники и заявок мастерской: FastAPI backend + веб-интерфейс на Node.js (Vite).
+**Веб-приложение:** https://solodevins.github.io/repair-service/  
+**Docker-образ API:** `ghcr.io/solodevins/repair-service:latest`  
+**Документация API:** https://solodevins.github.io/repair-service/docs/
 
-## Запуск backend
+Система учёта техники и заявок мастерской. Backend: FastAPI + PostgreSQL. Frontend: Node.js + Vite.
 
-Установите Docker и запустите в корне репозитория:
+## Возможности
+
+- Регистрация клиентов и их устройств.
+- Создание заявок на ремонт, фильтрация по статусу и поиск.
+- Ведение диагностики, оценочной и итоговой стоимости.
+- Изменение статуса и просмотр истории ремонта.
+- Подключение к серверу по адресу, который сохраняется в `localStorage`.
+
+## Запуск всего проекта локально
+
+Установите Docker и выполните в корне репозитория:
 
 ```bash
 docker compose up --build
 ```
 
-API будет доступен на `http://localhost:8000`, Swagger UI — на `http://localhost:8000/docs`.
+API будет доступен на `http://localhost:8000`, Swagger UI — на `http://localhost:8000/docs`. При необходимости разрешите адрес сайта в переменной `CORS_ORIGINS` (через `.env`).
 
-## Запуск frontend
+## Запуск frontend отдельно
 
-Нужен Node.js 22.12+ (или 20.19+).
+Нужен Node.js 22.12 или новее.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Откройте показанный Vite адрес (обычно `http://localhost:5173`). При первом запуске откройте **Настройки API**, укажите адрес доступного FastAPI сервера и нажмите **Сохранить и подключить**. Адрес сохраняется в `localStorage` этого браузера. Интерфейс позволяет создавать клиентов, устройства и заявки, фильтровать заявки, вести диагностику и стоимость, менять статусы и смотреть их историю.
+Откройте показанный Vite адрес. В **Настройки API** укажите корневой адрес доступного FastAPI сервера, например `http://localhost:8000`. Сервер должен быть доступен браузеру по сети и разрешать CORS для адреса страницы.
 
-Сервер должен быть доступен браузеру по сети и разрешать CORS для адреса страницы. Для локальной работы в compose CORS по умолчанию открыт. Для публикации можно задать переменную `CORS_ORIGINS`, например `https://USERNAME.github.io`, перезапустить API.
-
-## Сборка и проверки
+## Тесты и сборка
 
 ```bash
-npm run test
+npm test
 npm run build
 npm run check
 ```
 
-`npm run check` запускает тесты и production-сборку. Workflow `.github/workflows/pages.yml` выполняет эти проверки на Pull Request, а push в `main` дополнительно публикует собранный frontend на GitHub Pages. В настройках репозитория в **Settings → Pages → Build and deployment → Source** выберите **GitHub Actions**.
+Backend-тесты запускаются командой `python -m pytest` после установки зависимостей из `requirements.txt`. Тесты используют отдельную SQLite-базу.
 
-GitHub Pages публикует только статический frontend. FastAPI backend и база данных должны отдельно работать на сервере, доступном браузеру по HTTPS. После публикации сохраните публичный адрес API в настройках интерфейса.
+Workflow `.github/workflows/ci.yml` создаёт отдельные проверки frontend-тестов, production-сборки и backend-тестов на Pull Request. При успешном push в `main` он публикует Docker-образ и frontend вместе со Swagger-страницей на GitHub Pages.
+
+## Публикация
+
+В настройках репозитория откройте **Settings → Pages → Build and deployment → Source** и выберите **GitHub Actions**. Первый образ GitHub Packages обычно создаётся закрытым: после первой успешной публикации откройте пакет `repair-service` в профиле GitHub, зайдите в **Package settings** и смените **Change visibility** на **Public**. После этого образ можно скачать без входа:
+
+```bash
+docker pull ghcr.io/solodevins/repair-service:latest
+```
+
+GitHub Pages размещает статические страницы. Для CRUD-функций backend должен отдельно работать на публичном сервере с HTTPS. Задайте его origin в `CORS_ORIGINS`, а публичный URL API — в **Настройки API** веб-приложения и Swagger-страницы.

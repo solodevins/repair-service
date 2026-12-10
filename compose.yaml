@@ -18,6 +18,7 @@ services:
       retries: 5
 
   api:
+    image: ghcr.io/solodevins/repair-service:latest
     build:
       context: .
       dockerfile: Dockerfile
