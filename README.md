@@ -6,16 +6,6 @@
 **Документация API (Swagger UI):** https://solodevins.github.io/repair-service/docs/  
 **Docker-образ backend:** `ghcr.io/solodevins/repair-service-backend:latest`
 
-## Запуск backend
-
-В репозитории backend выполните:
-
-```bash
-docker compose up --build -d
-```
-
-API будет доступен на порту `8000`; документация FastAPI — `/docs`, проверка сервера — `/health`. Перед подключением frontend укажите адрес сервера в **Настройки API**. Для локального запуска это может быть `http://localhost:8000` или сетевой адрес VM.
-
 ## Разработка frontend
 
 Нужен Node.js 22.12 или новее.
